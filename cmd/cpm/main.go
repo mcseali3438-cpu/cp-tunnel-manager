@@ -31,13 +31,19 @@ var (
 
 func main() {
 	flag.Parse()
+	args := flag.Args() // همه‌چیز بعد از فلگ‌ها
 	fmt.Println("cp-tunnel-manager — تانل split روی پنل سنایی (Iran relay × N exits)")
+
+	cmd := "menu"
+	if len(args) > 0 {
+		cmd = args[0]
+	}
 
 	inv, err := model.LoadInventory(*invPath)
 	if err != nil {
 		fmt.Println(err)
 		fmt.Println("راهنما: cpm init برای ساخت inventory نمونه")
-		if len(os.Args) > 1 && os.Args[1] == "init" {
+		if cmd == "init" {
 			writeExample()
 		}
 		return
@@ -48,10 +54,6 @@ func main() {
 		return
 	}
 
-	cmd := "menu"
-	if len(os.Args) > 1 {
-		cmd = os.Args[1]
-	}
 	switch cmd {
 	case "init":
 		writeExample()
@@ -64,8 +66,8 @@ func main() {
 	case "add":
 		// cpm add <exit-name>
 		name := ""
-		if len(os.Args) > 2 {
-			name = os.Args[2]
+		if len(args) > 1 {
+			name = args[1]
 		}
 		addExit(inv, st, name)
 	case "doctor":
@@ -186,7 +188,7 @@ func addExit(inv *model.Inventory, st *model.RuntimeState, name string) {
 	// ۶) MTU
 	fmt.Println("[۶/۷] پروب و فیکس MTU مسیر ریله→خروجی")
 	gw := firstWord(sshRun(relCreds, "ip route show default"))
-	if _, err := mtu.ProbeAndFix(relCreds, ex.Host, gw, logf); err != nil {
+	if _, err := mtu.ProbeAndFix(relCreds, exCreds, ex.Host, gw, logf); err != nil {
 		failf("%v", err)
 	}
 
@@ -244,8 +246,9 @@ func mtuCmd(inv *model.Inventory) {
 	for _, rel := range inv.Relays {
 		for _, ex := range inv.Exits {
 			relCreds := sshx.Creds{Host: rel.Host, User: rel.SSHUser, Pass: rel.SSHPass, Key: rel.SSHKey}
+			exCreds := sshx.Creds{Host: ex.Host, User: ex.SSHUser, Pass: ex.SSHPass, Key: ex.SSHKey}
 			gw := firstWord(sshRun(relCreds, "ip route show default"))
-			best, err := mtu.ProbeAndFix(relCreds, ex.Host, gw, logf)
+			best, err := mtu.ProbeAndFix(relCreds, exCreds, ex.Host, gw, logf)
 			if err != nil {
 				failf("%v", err)
 				continue

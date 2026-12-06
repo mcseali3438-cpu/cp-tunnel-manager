@@ -32,15 +32,16 @@ type BuildOpts struct {
 
 func buildXHTTPSettings(o BuildOpts) map[string]any {
 	xs := map[string]any{
-		"path":                   o.Path,
-		"mode":                   "auto",
-		"xPaddingBytes":          "100-1000",
-		"scMaxEachPostBytes":     1000000,
-		"scMinPostsIntervalMs":   30,
-		"scMaxBufferedPosts":     30,
-		"scStreamUpServerSecs":   "20-80",
+		"path":                 o.Path,
+		"mode":                 "stream-up", // صریح؛ پنل همین را در لینک کپی می‌کند
+		"xPaddingBytes":        "100-1000",
+		"scMaxEachPostBytes":   1000000,
+		"scMinPostsIntervalMs": 30,
+		"scMaxBufferedPosts":   30,
+		"scStreamUpServerSecs": "20-80",
 	}
 	// قلب split — لگ دانلود مستقیم به خود خروجی:
+	// mode لگ دانلود auto می‌ماند (آن لگ همیشه stream-down است)
 	xs["downloadSettings"] = map[string]any{
 		"address":  o.FQDN,
 		"port":     o.Port,
@@ -63,13 +64,14 @@ func buildStream(o BuildOpts) map[string]any {
 	}
 	switch o.Security {
 	case "tls":
+		// alpn فقط http/1.1 در هر دو لگ — باید سمت سرور و کلاینت یکسان باشد
 		xs["downloadSettings"].(map[string]any)["tlsSettings"] = map[string]any{
-			"serverName": o.FQDN, "fingerprint": "chrome", "alpn": []string{"h2"},
+			"serverName": o.FQDN, "fingerprint": "chrome", "alpn": []string{"http/1.1"},
 		}
 		st["security"] = "tls"
 		st["tlsSettings"] = map[string]any{
 			"serverName": o.FQDN,
-			"alpn":       []string{"h2", "http/1.1"},
+			"alpn":       []string{"http/1.1"},
 			"certificates": []map[string]any{{
 				"certificateFile": o.CertPath,
 				"keyFile":         o.KeyPath,
