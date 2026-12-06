@@ -1,0 +1,15 @@
+# محل رمزها و فایل‌های محلی
+inventory.json
+cpm-state.json
+*.local.json
+
+# باینری بیلد‌شده (فقط در ریشه؛ پوشه cmd/cpm مستثنی است)
+/cpm
+!/cmd/cpm
+
+# لاگ‌ها
+*.log
+
+# سیستم‌عامل / ادیتور
+.DS_Store
+*.swp
