@@ -92,11 +92,18 @@ func buildStream(o BuildOpts) map[string]any {
 		st["security"] = "reality"
 		st["realitySettings"] = map[string]any{
 			"show":        false,
-			"dest":        o.RealityDest,
 			"xver":        0,
+			"dest":        o.RealityDest,
+			"target":      o.RealityDest, // پنل سنایی در فرم از target می‌خواند
 			"serverNames": []string{strings.SplitN(o.RealityDest, ":", 2)[0]},
 			"privateKey":  o.RealityKey.Private,
 			"shortIds":    []string{o.RealityKey.ShortID},
+			"settings": map[string]any{
+				"publicKey":   o.RealityKey.Public,
+				"fingerprint": "chrome",
+				"serverName":  strings.SplitN(o.RealityDest, ":", 2)[0],
+				"spiderX":     "/",
+			},
 		}
 	}
 	return st
