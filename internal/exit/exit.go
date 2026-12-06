@@ -4,6 +4,7 @@
 package exit
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -110,6 +111,11 @@ func Create(c sshx.Creds, exit model.Exit, o BuildOpts, logf func(string, ...any
 		}
 		o.RealityKey.Private = priv
 		o.RealityKey.Public = pub
+		// shortId از inventory؛ اگر خالی بود تصادفی ۸ کاراکتری هگز
+		o.RealityKey.ShortID = strings.TrimSpace(exit.Reality.ShortID)
+		if o.RealityKey.ShortID == "" {
+			o.RealityKey.ShortID = randHex(8)
+		}
 	}
 	st := buildStream(o)
 	stJSON, _ := json.Marshal(st)
@@ -179,4 +185,17 @@ func generateRealityKeys(c sshx.Creds, logf func(string, ...any)) (string, strin
 		return "", "", fmt.Errorf("کلید reality قابل استخراج نبود: %s", out)
 	}
 	return strings.TrimSpace(priv), strings.TrimSpace(pub), nil
+}
+
+// randHex رشته هگز تصادفی برای shortId می‌سازد.
+func randHex(n int) string {
+	const hx = "0123456789abcdef"
+	b := make([]byte, n)
+	if _, err := rand.Read(b); err != nil {
+		return "a1b2c3d4"[:n]
+	}
+	for i := range b {
+		b[i] = hx[int(b[i])%16]
+	}
+	return string(b)
 }
