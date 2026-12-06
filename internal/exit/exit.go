@@ -79,14 +79,14 @@ func buildStream(o BuildOpts) map[string]any {
 			"settings": nil,
 		}
 	case "reality":
+		// لگ دانلود در لینک کلاینت به publicKey نیاز دارد (نه privateKey)
 		xs["downloadSettings"].(map[string]any)["realitySettings"] = map[string]any{
-			"show":             false,
-			"dest":             o.RealityDest,
-			"xver":             0,
-			"serverNames":      []string{strings.SplitN(o.RealityDest, ":", 2)[0]},
-			"privateKey":       o.RealityKey.Private,
-			"shortIds":         []string{o.RealityKey.ShortID},
-			"fingerprint":      "chrome",
+			"show":        false,
+			"publicKey":   o.RealityKey.Public,
+			"serverName":  strings.SplitN(o.RealityDest, ":", 2)[0],
+			"shortId":     o.RealityKey.ShortID,
+			"fingerprint": "chrome",
+			"spiderX":     "/",
 		}
 		st["security"] = "reality"
 		st["realitySettings"] = map[string]any{
