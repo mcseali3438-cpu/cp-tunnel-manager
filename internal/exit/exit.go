@@ -164,11 +164,15 @@ func generateRealityKeys(c sshx.Creds, logf func(string, ...any)) (string, strin
 	var priv, pub string
 	for _, ln := range strings.Split(out, "\n") {
 		ln = strings.TrimSpace(ln)
-		if strings.HasPrefix(ln, "Private key:") {
-			priv = strings.TrimPrefix(ln, "Private key:")
-		}
-		if strings.HasPrefix(ln, "Public key:") {
-			pub = strings.TrimPrefix(ln, "Public key:")
+		switch {
+		case strings.HasPrefix(ln, "PrivateKey:"):
+			priv = strings.TrimSpace(strings.TrimPrefix(ln, "PrivateKey:"))
+		case strings.HasPrefix(ln, "Private key:"):
+			priv = strings.TrimSpace(strings.TrimPrefix(ln, "Private key:"))
+		case strings.HasPrefix(ln, "Password (PublicKey):"):
+			pub = strings.TrimSpace(strings.TrimPrefix(ln, "Password (PublicKey):"))
+		case strings.HasPrefix(ln, "Public key:"):
+			pub = strings.TrimSpace(strings.TrimPrefix(ln, "Public key:"))
 		}
 	}
 	if priv == "" || pub == "" {
