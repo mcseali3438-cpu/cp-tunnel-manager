@@ -33,7 +33,7 @@ type BuildOpts struct {
 func buildXHTTPSettings(o BuildOpts) map[string]any {
 	xs := map[string]any{
 		"path":                 o.Path,
-		"mode":                 "stream-up", // صریح؛ پنل همین را در لینک کپی می‌کند
+		"mode":                 "auto", // سرور هر دو حالت را می‌پذیرد؛ کلاینت با http/1.1 خودش packet-up می‌چیند
 		"xPaddingBytes":        "100-1000",
 		"scMaxEachPostBytes":   1000000,
 		"scMinPostsIntervalMs": 30,
